@@ -124,11 +124,15 @@ class CreateBoatSpaceModal(
                                     </div>
                                     <div class="column is-half">
                                         $isActiveInput
-                                        <template x-if="boatSpaceStateCreation === '${BoatSpaceState.Inactive.name}'">
-                                            $inactiveReasonInput
-                                        </template>
                                     </div>
                                 </div>
+                                <template x-if="boatSpaceStateCreation === '${BoatSpaceState.Inactive.name}'">
+                                    <div class="columns">
+                                        <div class="column">
+                                            $inactiveReasonInput
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                             <div class="buttons is-centered">
                                 <a class="button is-secondary" x-on:click="openCreateModal = false">

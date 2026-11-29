@@ -132,11 +132,15 @@ class EditModal(
                                     </div>
                                     <div class="column is-half">
                                         $isActiveInput
-                                        <template x-if="boatSpaceStateEdit === '${BoatSpaceState.Inactive.name}'">
-                                            $inactiveReasonInput
-                                        </template>
                                     </div>
                                 </div>
+                                <template x-if="boatSpaceStateEdit === '${BoatSpaceState.Inactive.name}'">
+                                    <div class="columns">
+                                        <div class="column">
+                                            $inactiveReasonInput
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                             <div class="buttons is-centered">
                                 <a class="button is-secondary"  ${addTestId(
