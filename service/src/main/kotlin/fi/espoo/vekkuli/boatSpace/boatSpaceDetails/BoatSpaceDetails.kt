@@ -70,7 +70,7 @@ class BoatSpaceDetails(
                 val title = t("boatSpaceDetails.inactive.title")
                 """
                 <div class='container block' ${addTestId("inactive-section")}>
-                    <p class="is-flex is-align-items-center is-gap-1"><span id='status-ball' class='inactive'></span>$title</p>
+                    <p class="is-flex is-align-items-center is-gap-1" style="margin-bottom: 48px"><span id='status-ball' class='inactive'></span>$title</p>
                     ${inactiveReason?.let { "<p ${addTestId("inactive-reason")}>${htmlEscape(it)}</p>" } ?: ""}
                 </div>
                 """.trimIndent()
