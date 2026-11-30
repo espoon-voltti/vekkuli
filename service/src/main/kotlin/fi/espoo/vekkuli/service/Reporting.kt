@@ -6,14 +6,17 @@ import fi.espoo.vekkuli.domain.ReservationStatus
 import fi.espoo.vekkuli.domain.ReservationWarning
 import fi.espoo.vekkuli.domain.ReservationWarningType
 import fi.espoo.vekkuli.utils.amenityToText
+import fi.espoo.vekkuli.utils.boatSpaceActiveToText
 import fi.espoo.vekkuli.utils.boatSpaceTypeToText
 import fi.espoo.vekkuli.utils.boatTypeToText
+import fi.espoo.vekkuli.utils.discountPercentageToText
 import fi.espoo.vekkuli.utils.ownershipStatusToText
 import fi.espoo.vekkuli.utils.paymentTypeToText
 import fi.espoo.vekkuli.utils.placeTypeToText
 import fi.espoo.vekkuli.utils.reservationCreationTypeToText
 import fi.espoo.vekkuli.utils.reservationValidityToText
 import fi.espoo.vekkuli.utils.terminationReasonToText
+import fi.espoo.vekkuli.utils.yesNoToText
 import org.jdbi.v3.core.Jdbi
 import org.unbescape.csv.CsvEscape
 import java.time.LocalDate
@@ -197,7 +200,7 @@ fun getAllBoatSpacesReport(
     reportDate: LocalDateTime
 ): List<BoatSpaceReportRow> {
     val unorderedRows = (
-        getFreeBoatSpaceReportRows(jdbi, reportDate) +
+        getFreeBoatSpaceReportRows(jdbi, reportDate, includeInactive = true) +
             getReservedBoatSpaceReport(jdbi, reportDate) +
             getTerminatedBoatSpaceReport(jdbi, reportDate)
     )
@@ -237,7 +240,12 @@ fun boatSpaceReportToCsv(
             "trailerin rekno",
             "trailerin leveys",
             "trailerin pituus",
-            "varoitukset"
+            "varoitukset",
+            "paikan tila",
+            "käytöstä poiston syy",
+            "poikkeuksen tiedot",
+            "alennus",
+            "espoon säännöt"
         ).joinToString(CSV_FIELD_SEPARATOR, postfix = CSV_RECORD_SEPARATOR)
 
     val csvContent = StringBuilder()
@@ -298,6 +306,16 @@ fun boatSpaceReportToCsv(
             .append(sanitizeCsvCellData(intToDecimal(report.trailerLengthCm)))
             .append(CSV_FIELD_SEPARATOR)
             .append(sanitizeCsvCellData(warningsToText(report.reservationId?.let { warningsByReservationId[it] }.orEmpty())))
+            .append(CSV_FIELD_SEPARATOR)
+            .append(sanitizeCsvCellData(boatSpaceActiveToText(report.active)))
+            .append(CSV_FIELD_SEPARATOR)
+            .append(sanitizeCsvCellData(report.inactiveReason))
+            .append(CSV_FIELD_SEPARATOR)
+            .append(sanitizeCsvCellData(report.exceptionNotes))
+            .append(CSV_FIELD_SEPARATOR)
+            .append(sanitizeCsvCellData(discountPercentageToText(report.discountPercentage)))
+            .append(CSV_FIELD_SEPARATOR)
+            .append(sanitizeCsvCellData(yesNoToText(report.espooRulesApplied)))
             .append(CSV_RECORD_SEPARATOR)
     }
 

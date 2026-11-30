@@ -552,7 +552,7 @@ class ReportingIntegrationTest : IntegrationTestBase() {
     }
 
     @Test
-    fun `boat place reports show the reservation's warnings in the last column`() {
+    fun `boat place reports show the reservation's warnings`() {
         val today = LocalDate.of(2024, 10, 1)
         val warnedReservationId = 3131
         val unwarnedReservationId = 3232
@@ -612,26 +612,109 @@ class ReportingIntegrationTest : IntegrationTestBase() {
         val warningsByReservationId = getReservationWarningsByReservationId(jdbi)
         val expectedWarnings = setOf("Veneen leveys: Boat width is too big", "Yleinen")
 
-        fun warningsCellsByPlace(csv: String): Map<String, String> {
-            val lines = csv.split(CSV_RECORD_SEPARATOR).filter { it.isNotEmpty() }
-            assertTrue(lines.first().endsWith(";varoitukset"))
-            return lines.drop(1).associate { line ->
-                val cells = line.split(CSV_FIELD_SEPARATOR)
-                cells[2].trim('"') to cells.last().trim('"')
-            }
-        }
-
         val reservedReport =
-            warningsCellsByPlace(boatSpaceReportToCsv(getReservedBoatSpaceReport(jdbi, today.atStartOfDay()), warningsByReservationId))
+            csvColumnByPlace(
+                boatSpaceReportToCsv(getReservedBoatSpaceReport(jdbi, today.atStartOfDay()), warningsByReservationId),
+                "varoitukset"
+            )
         assertEquals(setOf("A 002", "A 003"), reservedReport.keys)
         assertEquals(expectedWarnings, reservedReport.getValue("A 002").split(", ").toSet())
         assertEquals("", reservedReport.getValue("A 003"))
 
         val allPlacesReport =
-            warningsCellsByPlace(boatSpaceReportToCsv(getAllBoatSpacesReport(jdbi, today.atStartOfDay()), warningsByReservationId))
+            csvColumnByPlace(
+                boatSpaceReportToCsv(getAllBoatSpacesReport(jdbi, today.atStartOfDay()), warningsByReservationId),
+                "varoitukset"
+            )
         assertEquals(setOf("A 001", "A 002", "A 003"), allPlacesReport.keys)
         assertEquals("", allPlacesReport.getValue("A 001"))
         assertEquals(expectedWarnings, allPlacesReport.getValue("A 002").split(", ").toSet())
         assertEquals("", allPlacesReport.getValue("A 003"))
+    }
+
+    @Test
+    fun `boat place reports show places out of use and the reserver's exceptions`() {
+        val today = LocalDate.of(2024, 10, 1)
+        val reservationId = 3131
+
+        // A 001 is free and in use, A 002 is free and out of use, A 003 is reserved and out of use
+        listOf(4242, 4243, 4244).forEachIndexed { index, boatSpaceId ->
+            insertDevBoatSpace(
+                DevBoatSpace(
+                    id = boatSpaceId,
+                    type = BoatSpaceType.Slip,
+                    locationId = 1,
+                    priceId = 1,
+                    section = "A",
+                    placeNumber = index + 1,
+                    amenity = BoatSpaceAmenity.Beam,
+                    widthCm = 100,
+                    lengthCm = 200,
+                    description = "Test boat space"
+                )
+            )
+        }
+        insertDevBoatSpaceReservation(
+            DevBoatSpaceReservation(
+                id = reservationId,
+                reserverId = citizenIdLeo,
+                boatSpaceId = 4244,
+                startDate = today,
+                endDate = today.plusMonths(12),
+                status = ReservationStatus.Confirmed
+            )
+        )
+        jdbi.inTransactionUnchecked { tx ->
+            tx.execute("UPDATE boat_space SET is_active = false, inactive_reason = 'Laituri korjauksessa' WHERE id = 4243")
+            tx.execute("UPDATE boat_space SET is_active = false, inactive_reason = 'Poistuu käytöstä' WHERE id = 4244")
+            tx.execute(
+                "UPDATE reserver SET exception_notes = 'Saa pitää veneen talven', discount_percentage = 50, espoo_rules_applied = true WHERE id = ?",
+                citizenIdLeo
+            )
+        }
+
+        val allPlacesCsv = boatSpaceReportToCsv(getAllBoatSpacesReport(jdbi, today.atStartOfDay()), emptyMap())
+        assertTrue(
+            allPlacesCsv
+                .substringBefore(CSV_RECORD_SEPARATOR)
+                .endsWith(";varoitukset;paikan tila;käytöstä poiston syy;poikkeuksen tiedot;alennus;espoon säännöt")
+        )
+
+        val state = csvColumnByPlace(allPlacesCsv, "paikan tila")
+        assertEquals(mapOf("A 001" to "Käytössä", "A 002" to "Ei käytössä", "A 003" to "Ei käytössä"), state)
+        assertEquals(
+            mapOf("A 001" to "", "A 002" to "Laituri korjauksessa", "A 003" to "Poistuu käytöstä"),
+            csvColumnByPlace(allPlacesCsv, "käytöstä poiston syy")
+        )
+        assertEquals(
+            mapOf("A 001" to "", "A 002" to "", "A 003" to "Saa pitää veneen talven"),
+            csvColumnByPlace(allPlacesCsv, "poikkeuksen tiedot")
+        )
+        assertEquals(mapOf("A 001" to "", "A 002" to "", "A 003" to "50 %"), csvColumnByPlace(allPlacesCsv, "alennus"))
+        assertEquals(mapOf("A 001" to "", "A 002" to "", "A 003" to "Kyllä"), csvColumnByPlace(allPlacesCsv, "espoon säännöt"))
+
+        // Places out of use cannot be reserved, so they are not listed as free places
+        val freePlaces = getFreeBoatSpaceReportRows(jdbi, today.atStartOfDay()).map { it.place }
+        assertTrue(freePlaces.contains("A 001"))
+        assertTrue(!freePlaces.contains("A 002"))
+
+        val reservedCsv = boatSpaceReportToCsv(getReservedBoatSpaceReport(jdbi, today.atStartOfDay()), emptyMap())
+        assertEquals(mapOf("A 003" to "Poistuu käytöstä"), csvColumnByPlace(reservedCsv, "käytöstä poiston syy"))
+        assertEquals(mapOf("A 003" to "Saa pitää veneen talven"), csvColumnByPlace(reservedCsv, "poikkeuksen tiedot"))
+    }
+
+    private fun csvColumnByPlace(
+        csv: String,
+        column: String
+    ): Map<String, String> {
+        val lines = csv.split(CSV_RECORD_SEPARATOR).filter { it.isNotEmpty() }
+        val header = lines.first().split(CSV_FIELD_SEPARATOR)
+        val placeIndex = header.indexOf("paikka")
+        val columnIndex = header.indexOf(column)
+        assertTrue(columnIndex >= 0, "Column $column is in the header")
+        return lines.drop(1).associate { line ->
+            val cells = line.split(CSV_FIELD_SEPARATOR)
+            cells[placeIndex].trim('"') to cells[columnIndex].trim('"')
+        }
     }
 }
