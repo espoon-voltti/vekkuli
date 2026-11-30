@@ -56,13 +56,21 @@ class BoatSpaceRow : BaseView() {
         """.trimIndent()
 
     private fun reserverCell(result: BoatSpaceListRow): String {
-        val inactiveReason = result.inactiveReason?.takeIf { !result.active }
-        val reserverLink =
-            """<a href=${getReserverPage(result.reserverId, result.reserverType)} >${htmlEscape(result.reserverName ?: "-")}</a>"""
-        if (inactiveReason == null) return reserverLink
-
-        val reasonText = """<p class="information-text" ${addTestId("inactive-reason")}>${htmlEscape(inactiveReason)}</p>"""
-        return if (result.reserverName != null) reserverLink + reasonText else reasonText
+        val reservationText =
+            if (result.reservationId != null && result.reserverId == null) {
+                val note = result.reservationNote?.let { """<p class="information-text">${htmlEscape(it)}</p>""" } ?: ""
+                """<span ${addTestId("no-reserver")}>${t("boatSpaceList.noReserver")}</span>$note"""
+            } else {
+                result.reserverName?.let {
+                    """<a href=${getReserverPage(result.reserverId, result.reserverType)} >${htmlEscape(it)}</a>"""
+                }
+            }
+        val inactiveReasonText =
+            result.inactiveReason?.takeIf { !result.active }?.let {
+                """<p class="information-text" ${addTestId("inactive-reason")}>${htmlEscape(it)}</p>"""
+            }
+        if (reservationText == null && inactiveReasonText == null) return "-"
+        return (reservationText ?: "") + (inactiveReasonText ?: "")
     }
 
     private fun getBoatSpaceDetailsUrl(id: Int): String = "/virkailija/venepaikat/$id"

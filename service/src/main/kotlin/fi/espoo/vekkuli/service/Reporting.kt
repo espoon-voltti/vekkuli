@@ -271,7 +271,7 @@ fun boatSpaceReportToCsv(
             .append(CSV_FIELD_SEPARATOR)
             .append(sanitizeCsvCellData(boatSpaceTypeToText(report.boatSpaceType)))
             .append(CSV_FIELD_SEPARATOR)
-            .append(sanitizeCsvCellData(report.name))
+            .append(sanitizeCsvCellData(reserverNameToText(report)))
             .append(CSV_FIELD_SEPARATOR)
             .append(sanitizeCsvCellData(report.municipality))
             .append(CSV_FIELD_SEPARATOR)
@@ -321,6 +321,13 @@ fun boatSpaceReportToCsv(
 
     return csvContent.toString()
 }
+
+fun reserverNameToText(report: BoatSpaceReportRow): String? =
+    if (report.reservationId != null && report.name == null) {
+        "Ei varaajaa${report.reservationNote?.let { ": $it" } ?: ""}"
+    } else {
+        report.name
+    }
 
 fun freeBoatSpaceReportToCsv(reportRows: List<BoatSpaceReportRow>): String {
     val csvHeader =
@@ -412,7 +419,7 @@ fun terminatedBoatSpaceReportToCsv(reportRows: List<BoatSpaceReportRow>): String
             .append(CSV_FIELD_SEPARATOR)
             .append(sanitizeCsvCellData(boatSpaceTypeToText(report.boatSpaceType)))
             .append(CSV_FIELD_SEPARATOR)
-            .append(sanitizeCsvCellData(report.name))
+            .append(sanitizeCsvCellData(reserverNameToText(report)))
             .append(CSV_FIELD_SEPARATOR)
             .append(sanitizeCsvCellData(report.municipality))
             .append(CSV_FIELD_SEPARATOR)

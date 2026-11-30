@@ -5,10 +5,14 @@ import fi.espoo.vekkuli.boatSpace.boatSpaceList.components.DeletionError
 import fi.espoo.vekkuli.boatSpace.boatSpaceList.components.FailModalView
 import fi.espoo.vekkuli.boatSpace.boatSpaceList.components.SuccessModalView
 import fi.espoo.vekkuli.boatSpace.boatSpaceList.partials.BoatSpaceListRowsPartial
+import fi.espoo.vekkuli.boatSpace.terminateReservation.ReservationTerminationReason
+import fi.espoo.vekkuli.boatSpace.terminateReservation.TerminateReservationService
 import fi.espoo.vekkuli.common.BadRequest
 import fi.espoo.vekkuli.config.*
+import fi.espoo.vekkuli.controllers.Utils.Companion.redirectUrl
 import fi.espoo.vekkuli.domain.*
 import fi.espoo.vekkuli.service.*
+import fi.espoo.vekkuli.utils.TimeProvider
 import fi.espoo.vekkuli.utils.decimalToInt
 import fi.espoo.vekkuli.utils.formatDecimal
 import fi.espoo.vekkuli.utils.formatInt
@@ -40,6 +44,8 @@ data class BoatSpaceListRow(
     val reserverId: UUID?,
     val reserverType: ReserverType?,
     val inactiveReason: String? = null,
+    val reservationId: Int? = null,
+    val reservationNote: String? = null,
 ) {
     val priceInEuro: String
         get() = formatInt(priceCents)
@@ -85,6 +91,12 @@ class BoatSpaceListController {
 
     @Autowired
     lateinit var boatSpaceListRowsPartial: BoatSpaceListRowsPartial
+
+    @Autowired
+    lateinit var terminateReservationService: TerminateReservationService
+
+    @Autowired
+    lateinit var timeProvider: TimeProvider
 
     private val logger = KotlinLogging.logger {}
 
@@ -316,8 +328,40 @@ class BoatSpaceListController {
             layout.render(
                 true,
                 request.requestURI,
-                boatSpaceDetails.render(boatSpaceName, boatSpace.active, boatSpace.inactiveReason, boatSpaceHistory)
+                boatSpaceDetails.render(
+                    boatSpaceId,
+                    boatSpaceName,
+                    boatSpace.active,
+                    boatSpace.inactiveReason,
+                    boatSpaceHistory,
+                    timeProvider.getCurrentDate()
+                )
             )
         )
+    }
+
+    @PostMapping("/{boatSpaceId}/varaukset/{reservationId}/paata")
+    fun terminateReservationWithoutReserver(
+        @PathVariable boatSpaceId: Int,
+        @PathVariable reservationId: Int,
+        request: HttpServletRequest,
+    ): ResponseEntity<String> {
+        request.getAuthenticatedUser()?.let {
+            logger.audit(it, "EMPLOYEE_TERMINATE_RESERVATION_WITHOUT_RESERVER", mapOf("targetId" to reservationId.toString()))
+        }
+        val employeeId = request.ensureEmployeeId()
+        boatSpaceService.getBoatSpaceHistory(boatSpaceId).find { it.reservationId == reservationId && it.reserverId == null }
+            ?: throw BadRequest("Reservation without a reserver not found for this boat space")
+
+        terminateReservationService.terminateBoatSpaceReservationAsEmployee(
+            reservationId,
+            employeeId,
+            ReservationTerminationReason.Other,
+            timeProvider.getCurrentDate(),
+            messageTitle = "",
+            messageContent = "",
+            sendTerminationNoticeToCitizen = false
+        )
+        return redirectUrl("/virkailija/venepaikat/$boatSpaceId")
     }
 }

@@ -46,6 +46,8 @@ class BoatSpaceListPage(
 
     fun boatSpaceRow(boatSpaceId: Int) = page.getByDataTestId("boat-space-$boatSpaceId")
 
+    fun noReserver(boatSpaceId: Int) = boatSpaceRow(boatSpaceId).getByDataTestId("no-reserver")
+
     fun getBoatSpaceRowByIndex(index: Int) = page.locator(".boat-space-item").nth(index)
 
     fun checkBox(boatSpaceId: Int) = page.getByDataTestId("edit-boat-space-$boatSpaceId")
