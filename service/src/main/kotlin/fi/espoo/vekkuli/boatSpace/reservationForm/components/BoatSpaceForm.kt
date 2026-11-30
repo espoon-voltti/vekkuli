@@ -46,7 +46,9 @@ class BoatSpaceForm(
             ReservationUrls(
                 submitUrl = "/${userType.path}/venepaikka/varaus/${reservation.id}",
                 deleteUrl = "/${userType.path}/venepaikka/varaus/${reservation.id}"
-            )
+            ),
+        showAgreements: Boolean = true,
+        submitLabelKey: String? = null
     ): String {
         val wholeLocationName = "${reservation.locationName} ${reservation.place}"
         // language=HTML
@@ -84,6 +86,41 @@ class BoatSpaceForm(
             }
 
         // language=HTML
+        val agreements =
+            """
+            <div id="certify-control" class="field">
+                <label class="checkbox">
+                    <input
+                        type="checkbox"
+                        data-required
+                        id="certifyInformation"
+                        name="certifyInformation"
+                    >
+                    <span >${t("boatApplication.certifyInfoCheckbox")}</span>
+                </label>
+                <div id="certify-error-container">
+                    <span id="certifyInformation-error" class="help is-danger" style="display: none">
+                    ${t("validation.certifyInformation")}</span>
+                </div>
+            </div>
+            <div id="agree-control" class="field">
+                <label class="checkbox">
+                    <input
+                        type="checkbox"
+                        data-required
+                        id="agreeToRules"
+                        name="agreeToRules"
+                    />
+                    <span> ${markDownService.render(t("boatApplication.agreementCheckbox"))} </span>
+                </label>
+                <div id="agree-error-container">
+                    <span id="agreeToRules-error" class="help is-danger" style="display: none">
+                    ${t("validation.agreeToRules")}</span>
+                </div>
+            </div>
+            """.trimIndent()
+
+        // language=HTML
         return (
             """
             <section class="section">
@@ -116,36 +153,7 @@ class BoatSpaceForm(
                            $reserverPriceInfoContent
                            <div class='form-section'>
                                 <div class="block">
-                                    <div id="certify-control" class="field">
-                                        <label class="checkbox">
-                                            <input
-                                                type="checkbox"
-                                                data-required
-                                                id="certifyInformation"
-                                                name="certifyInformation"
-                                            >
-                                            <span >${t("boatApplication.certifyInfoCheckbox")}</span>
-                                        </label>
-                                        <div id="certify-error-container">
-                                            <span id="certifyInformation-error" class="help is-danger" style="display: none">
-                                            ${t("validation.certifyInformation")}</span>
-                                        </div>
-                                    </div>
-                                    <div id="agree-control" class="field">
-                                        <label class="checkbox">
-                                            <input
-                                                type="checkbox"
-                                                data-required
-                                                id="agreeToRules"
-                                                name="agreeToRules"
-                                            />
-                                            <span> ${markDownService.render(t("boatApplication.agreementCheckbox"))} </span>
-                                        </label>
-                                        <div id="agree-error-container">
-                                            <span id="agreeToRules-error" class="help is-danger" style="display: none">
-                                            ${t("validation.agreeToRules")}</span>
-                                        </div>
-                                    </div>
+                                    ${if (showAgreements) agreements else ""}
                                     <div class="warning block form-validation-message" id="validation-warning" style="display: none">
                                         <span class="icon">${icons.warningExclamation(false)}</span>
                                         <span class="p-l">${t("boatApplication.validationWarning")}</span>
@@ -162,7 +170,7 @@ class BoatSpaceForm(
                                         <button id="submit-button"
                                             class="button is-primary form-submit"
                                             type="submit">
-                                            ${t("boatApplication.$userType.continueToPaymentButton")}
+                                            ${t(submitLabelKey ?: "boatApplication.$userType.continueToPaymentButton")}
                                         </button>
                                     </div>
                                 </div>             
