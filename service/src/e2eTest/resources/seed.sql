@@ -456,13 +456,26 @@ VALUES
     (992, 'Äänekoski')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO price (name, net_price_cents, vat_cents, price_cents)
-VALUES ('ML1', 17823, 4545, 22367),
-       ('ML2', 21290, 5429, 26719),
-       ('ML3', 27500, 7012, 34512),
-       ('ML4', 33306, 8493, 41800),
-       ('ML5', 36048, 9193, 45241),
-       ('ML6', 43548, 11105, 54000);
+-- Migrations can add prices that are valid only in the future (e.g. V027) and would overlap the
+-- seed prices, so unused prices are removed and the seed prices are made valid from today.
+DELETE FROM price WHERE NOT EXISTS (SELECT 1 FROM boat_space WHERE boat_space.price_id = price.id);
+
+INSERT INTO price (id, name, net_price_cents, vat_cents, price_cents, start_date, end_date)
+VALUES (1, 'ML1', 17823, 4545, 22367, CURRENT_DATE, NULL),
+       (2, 'ML2', 21290, 5429, 26719, CURRENT_DATE, NULL),
+       (3, 'ML3', 27500, 7012, 34512, CURRENT_DATE, NULL),
+       (4, 'ML4', 33306, 8493, 41800, CURRENT_DATE, NULL),
+       (5, 'ML5', 36048, 9193, 45241, CURRENT_DATE, NULL),
+       (6, 'ML6', 43548, 11105, 54000, CURRENT_DATE, NULL)
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    net_price_cents = EXCLUDED.net_price_cents,
+    vat_cents = EXCLUDED.vat_cents,
+    price_cents = EXCLUDED.price_cents,
+    start_date = EXCLUDED.start_date,
+    end_date = EXCLUDED.end_date;
+
+SELECT setval('price_id_seq', (SELECT max(id) FROM price));
 
 
 

@@ -112,6 +112,18 @@ fun reservationValidityToText(validity: ReservationValidity?): String =
         else -> ""
     }
 
+fun boatSpaceActiveToText(active: Boolean): String = if (active) "Käytössä" else "Ei käytössä"
+
+fun discountPercentageToText(discountPercentage: Int?): String =
+    if (discountPercentage == null || discountPercentage == 0) "" else "$discountPercentage %"
+
+fun yesNoToText(value: Boolean?): String =
+    when (value) {
+        true -> "Kyllä"
+        false -> "Ei"
+        null -> ""
+    }
+
 fun reservationToText(reservation: ReservationWithDependencies): String =
     "${reservation.locationName} ${boatSpaceTypeToText(reservation.type)} ${reservation.place}"
 

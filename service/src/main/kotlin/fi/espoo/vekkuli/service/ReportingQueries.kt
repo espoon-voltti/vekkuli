@@ -190,7 +190,12 @@ data class BoatSpaceReportRow(
     val boatInfo: String?,
     val trailerRegistrationCode: String?,
     val trailerWidthCm: String?,
-    val trailerLengthCm: String?
+    val trailerLengthCm: String?,
+    val active: Boolean = true,
+    val inactiveReason: String? = null,
+    val exceptionNotes: String? = null,
+    val discountPercentage: Int? = null,
+    val espooRulesApplied: Boolean? = null
 )
 
 data class BoatSpaceReportRowWithWarnings(
@@ -288,7 +293,12 @@ fun getBoatSpaceReportRows(
                         TRIM(COALESCE(other_identification || ' ', '') || COALESCE(extra_information, '')) AS boat_info,
                         COALESCE(t.registration_code, '') AS trailer_registration_code,
                         t.width_cm AS trailer_width_cm,
-                        t.length_cm AS trailer_length_cm                   
+                        t.length_cm AS trailer_length_cm,
+                        bs.is_active AS active,
+                        bs.inactive_reason,
+                        r.exception_notes,
+                        r.discount_percentage,
+                        r.espoo_rules_applied
                     FROM boat_space bs
                          LEFT JOIN location l ON l.id = bs.location_id
                          LEFT JOIN active_reservations bsr ON bsr.boat_space_id = bs.id
@@ -313,7 +323,8 @@ fun getBoatSpaceReportRows(
 
 fun getFreeBoatSpaceReportRows(
     jdbi: Jdbi,
-    reportDate: LocalDateTime
+    reportDate: LocalDateTime,
+    includeInactive: Boolean = false
 ): List<BoatSpaceReportRow> =
     jdbi.inTransactionUnchecked { tx ->
         val query =
@@ -349,12 +360,14 @@ SELECT
     bs.width_cm AS place_width_cm, bs.length_cm AS place_length_cm,
     bs.amenity,
     bs.type AS boat_space_type,
-    price.name AS product_code
+    price.name AS product_code,
+    bs.is_active AS active,
+    bs.inactive_reason
 FROM boat_space bs
     JOIN location l ON bs.location_id = l.id
     LEFT JOIN current_price price ON price.id = bs.price_id
 WHERE
-    bs.is_active AND
+    (:includeInactive OR bs.is_active) AND
     NOT EXISTS (
         SELECT 1
         FROM places_with_active_reservations paw
@@ -363,6 +376,7 @@ WHERE
 ORDER BY harbor, pier, place
                     """.trimIndent()
                 ).bind("reportDate", reportDate)
+                .bind("includeInactive", includeInactive)
 
         query
             .mapTo<BoatSpaceReportRow>()
