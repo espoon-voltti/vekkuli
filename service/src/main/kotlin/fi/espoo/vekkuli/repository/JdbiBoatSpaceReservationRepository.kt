@@ -412,7 +412,7 @@ class JdbiBoatSpaceReservationRepository(
                     """
                     SELECT r.email, r.id
                     FROM boat_space_reservation bsr
-                    LEFT JOIN reserver r ON bsr.reserver_id = r.id
+                    JOIN reserver r ON bsr.reserver_id = r.id
                     WHERE bsr.id = :reservationId
                     """.trimIndent()
                 )
@@ -683,6 +683,41 @@ class JdbiBoatSpaceReservationRepository(
             query.bind("validity", ReservationValidity.Indefinite)
             query.bind("creationType", creationType)
             query.mapTo<BoatSpaceReservation>().one()
+        }
+
+    override fun confirmReservationWithoutReserver(
+        reservationId: Int,
+        employeeId: UUID,
+        validity: ReservationValidity,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        note: String,
+    ): BoatSpaceReservation? =
+        jdbi.withHandleUnchecked { handle ->
+            val query =
+                handle.createQuery(
+                    """
+                    UPDATE boat_space_reservation
+                    SET status = 'Confirmed', updated = :updatedTime, validity = :validity,
+                        start_date = :startDate, end_date = :endDate, note = :note
+                    WHERE id = :id
+                        AND employee_id = :employeeId
+                        AND reserver_id IS NULL
+                        AND status = 'Info'
+                        AND created > :currentTime - make_interval(secs => :sessionTimeInSeconds)
+                    RETURNING *
+                    """.trimIndent()
+                )
+            query.bind("updatedTime", timeProvider.getCurrentDateTime())
+            query.bind("id", reservationId)
+            query.bind("employeeId", employeeId)
+            query.bind("validity", validity)
+            query.bind("startDate", startDate)
+            query.bind("endDate", endDate)
+            query.bind("note", note)
+            query.bind("sessionTimeInSeconds", BoatSpaceConfig.SESSION_TIME_IN_SECONDS)
+            query.bind("currentTime", timeProvider.getCurrentDateTime())
+            query.mapTo<BoatSpaceReservation>().findOne().orElse(null)
         }
 
     override fun updateBoatInBoatSpaceReservation(

@@ -328,6 +328,47 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
     }
 
     @Test
+    fun `Employee can reserve a winter space without a reserver and end the reservation from the boat space page`() {
+        val listingPage = reservationListPage()
+        listingPage.boatSpaceTypeFilter("Winter").click()
+        listingPage.createReservation.click()
+
+        val reservationPage = ReserveWinterSpacePage(page, UserType.EMPLOYEE)
+        reservationPage.boatTypeSelectFilter.selectOption("OutboardMotor")
+        reservationPage.boatSpaceTypeSlipRadio(BoatSpaceType.Winter).click()
+        reservationPage.widthFilterInput.fill("1.8")
+        reservationPage.lengthFilterInput.fill("5.5")
+        reservationPage.firstReserveButton.click()
+
+        val formPage = BoatSpaceFormPage(page)
+        formPage.noReserverSelector.click()
+        assertThat(formPage.noReserverInfo).isVisible()
+        assertThat(formPage.boatTypeSelect).hasCount(0)
+        assertThat(formPage.certifyInfoCheckbox).hasCount(0)
+
+        assertThat(formPage.storageTypeTrailerOption).isChecked()
+        formPage.noteInput.fill("Kaupungin oma käyttö")
+        formPage.submitButton.click()
+
+        val boatSpaceDetails = BoatSpaceDetailsPage(page)
+        assertThat(boatSpaceDetails.reserverColumn(0)).hasText("No reserver")
+        assertThat(boatSpaceDetails.reservationRow(0)).containsText("Kaupungin oma käyttö")
+        val boatSpaceId = page.url().substringAfterLast("/").toInt()
+
+        val boatSpaceListPage = BoatSpaceListPage(page)
+        boatSpaceListPage.navigateTo()
+        assertThat(boatSpaceListPage.noReserver(boatSpaceId)).isVisible()
+        boatSpaceListPage.showOnlyFreeSpaces.click()
+        assertThat(boatSpaceListPage.boatSpaceRow(boatSpaceId)).hasCount(0)
+
+        boatSpaceDetails.navigateTo(boatSpaceId)
+        page.onDialog { it.accept() }
+        boatSpaceDetails.terminateNoReserverButton(0).click()
+        assertThat(boatSpaceDetails.reservationRow(0)).containsText("Irtisanottu")
+        assertThat(boatSpaceDetails.terminateNoReserverButton(0)).hasCount(0)
+    }
+
+    @Test
     fun `When employee cancels the reservation from invoice page, the reservation is deleted`() {
         val employeeHome = EmployeeHomePage(page)
         employeeHome.employeeLogin()
