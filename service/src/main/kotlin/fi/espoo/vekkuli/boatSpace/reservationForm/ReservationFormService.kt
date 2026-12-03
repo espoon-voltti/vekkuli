@@ -2,6 +2,7 @@ package fi.espoo.vekkuli.boatSpace.reservationForm
 
 import fi.espoo.vekkuli.boatSpace.citizenBoatSpaceReservation.ReservationPaymentService
 import fi.espoo.vekkuli.boatSpace.renewal.RenewalPolicyService
+import fi.espoo.vekkuli.boatSpace.reservationForm.components.NO_RESERVER_SELECTION
 import fi.espoo.vekkuli.boatSpace.seasonalService.SeasonalService
 import fi.espoo.vekkuli.common.BadRequest
 import fi.espoo.vekkuli.common.Forbidden
@@ -244,6 +245,48 @@ class ReservationFormService(
     }
 
     @Transactional
+    fun reserveSpaceWithoutReserverForEmployee(
+        reservationId: Int,
+        employeeId: UUID,
+        input: NoReserverReservationInput
+    ): BoatSpaceReservation {
+        val note =
+            input.note?.trim()?.takeIf { it.isNotEmpty() }
+                ?: throw BadRequest("A note is required for a reservation without a reserver")
+        val reservation = getReservationForApplicationForm(reservationId) ?: throw BadRequest("Reservation not found")
+        if (reservation.reserverId != null) throw BadRequest("Reservation already has a reserver")
+
+        storageTypeForReservationWithoutReserver(reservation, input.storageType)?.let { addStorageType(reservationId, it) }
+
+        return boatSpaceReservationRepo.confirmReservationWithoutReserver(
+            reservationId,
+            employeeId,
+            input.reservationValidity,
+            timeProvider.getCurrentDate(),
+            seasonalService.getBoatSpaceReservationEndDateForNew(reservation.boatSpaceType, input.reservationValidity),
+            note
+        ) ?: throw BadRequest("Reservation can not be confirmed")
+    }
+
+    private fun storageTypeForReservationWithoutReserver(
+        reservation: ReservationForApplicationForm,
+        storageType: StorageType?
+    ): StorageType? {
+        val allowed =
+            when {
+                reservation.boatSpaceType == BoatSpaceType.Trailer -> return StorageType.Trailer
+                reservation.boatSpaceType == BoatSpaceType.Storage && reservation.amenity == BoatSpaceAmenity.Trailer ->
+                    return StorageType.Trailer
+                reservation.boatSpaceType == BoatSpaceType.Storage -> listOf(StorageType.Buck, StorageType.BuckWithTent)
+                reservation.boatSpaceType == BoatSpaceType.Winter ->
+                    listOf(StorageType.Trailer, StorageType.Buck, StorageType.BuckWithTent)
+                else -> return null
+            }
+        if (storageType !in allowed) throw BadRequest("Storage type has to be one of $allowed")
+        return storageType
+    }
+
+    @Transactional
     fun reserveNewSpaceByCitizen(
         reservationId: Int,
         reserverId: UUID,
@@ -433,7 +476,7 @@ class ReservationFormService(
         requestURI: String,
     ): String {
         val input =
-            if (formInput.citizenSelection == "newCitizen") {
+            if (formInput.citizenSelection == "newCitizen" || formInput.citizenSelection == NO_RESERVER_SELECTION) {
                 formInput.copy(citizenId = null, organizationId = null)
             } else {
                 formInput
@@ -445,13 +488,14 @@ class ReservationFormService(
             reservationRepository.getReservationForApplicationForm(reservationId)
                 ?: throw BadRequest("Reservation not found")
 
-        return (
-            employeeLayout.render(
-                true,
-                requestURI,
+        val bodyContent =
+            if (input.citizenSelection == NO_RESERVER_SELECTION) {
+                reservationFormView.noReserverForm(reservation, input, reserverService.getMunicipalities())
+            } else {
                 createBodyContent(input, citizen, reservation, UserType.EMPLOYEE)
-            )
-        )
+            }
+
+        return employeeLayout.render(true, requestURI, bodyContent)
     }
 
     fun removeBoatSpaceReservation(
@@ -994,6 +1038,12 @@ data class ReserverPriceInfo(
     val discountedPriceInEuro: String
         get() = formatInt(discountedPriceInCents(originalPriceInCents ?: 0, discountPercentage))
 }
+
+data class NoReserverReservationInput(
+    val reservationValidity: ReservationValidity = ReservationValidity.Indefinite,
+    val storageType: StorageType? = null,
+    val note: String? = null,
+)
 
 @ValidBoatRegistration
 data class ReservationInput(
