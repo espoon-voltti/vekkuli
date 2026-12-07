@@ -1,14 +1,14 @@
 package fi.espoo.vekkuli.pages.employee
 
 import com.microsoft.playwright.Page
-import fi.espoo.vekkuli.employeeHomePage
+import fi.espoo.vekkuli.baseUrl
 import fi.espoo.vekkuli.pages.getByDataTestId
 
 class BoatSpaceDetailsPage(
     private val page: Page
 ) {
     fun navigateTo(boatSpaceId: Int) {
-        page.navigate("$employeeHomePage/virkailija/venepaikat/$boatSpaceId")
+        page.navigate("$baseUrl/virkailija/venepaikat/$boatSpaceId")
     }
 
     val reservationHistoryListContainer = page.getByDataTestId("boat-space-details-container")
@@ -19,4 +19,5 @@ class BoatSpaceDetailsPage(
     val goBack = page.getByDataTestId("go-back")
     val inactiveSection = page.getByDataTestId("inactive-section")
     val inactiveReason = inactiveSection.getByDataTestId("inactive-reason")
+    val terminateNoReserverButton = { index: Int -> reservationRow(index).getByDataTestId("terminate-no-reserver-$index") }
 }
