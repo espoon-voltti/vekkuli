@@ -2,7 +2,7 @@ FROM node:26.14.0-bookworm-slim AS base
 
 ARG CACHE_BUST=none
 # Node 25+ no longer bundles corepack
-ARG COREPACK_VERSION=0.36.0
+ARG COREPACK_VERSION=0.37.0
 
 WORKDIR /app
 
