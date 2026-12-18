@@ -68,6 +68,9 @@ class BoatSpaceFormPage(
     val citizenEmptyInput = page.locator("#citizen-empty-input")
     val existingCitizenSelector = page.locator("#existing-citizen-selector")
     val newCitizenSelector = page.locator("#new-citizen-selector")
+    val noReserverSelector = page.locator("#no-reserver-selector")
+    val noReserverInfo = getByDataTestId("no-reserver-info")
+    val noteInput = page.getByTestId("note")
     val citizenIdError = page.getByTestId("citizenId-error")
 
     val organizationRadioButton = page.getByTestId("reseverTypeOrg")

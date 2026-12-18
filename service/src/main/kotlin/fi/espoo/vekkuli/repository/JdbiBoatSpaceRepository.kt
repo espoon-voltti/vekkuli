@@ -258,12 +258,14 @@ class JdbiBoatSpaceRepository(
                     r.name as reserver_name,
                     r.id as reserver_id,
                     CONCAT(bs.section, ' ', TO_CHAR(bs.place_number, 'FM000')) as place,
-                    r.type as reserver_type
+                    r.type as reserver_type,
+                    bsr.id as reservation_id,
+                    bsr.note as reservation_note
                 ${buildBoatSpacePickQuery()}
                 $filterQuery
                     GROUP BY bs.id, location.name, location.address,
                         price.price_cents, price.name,
-                        r.name, r.id
+                        r.name, r.id, bsr.id, bsr.note
                 $sortByQuery
                 $paginationQuery
                 """.trimIndent()
@@ -282,7 +284,7 @@ class JdbiBoatSpaceRepository(
                     JOIN location ON bs.location_id = location.id
                     JOIN current_price price ON bs.price_id = price.id
                     LEFT JOIN (
-                        SELECT id, boat_space_id, reserver_id, storage_type
+                        SELECT id, boat_space_id, reserver_id, storage_type, note
                         FROM boat_space_reservation
                         WHERE 
                             (status IN ('Confirmed', 'Invoiced') AND end_date >= :endDateCut)
@@ -431,7 +433,9 @@ class JdbiBoatSpaceRepository(
         jdbi.withHandleUnchecked { handle ->
             val sql =
                 """
-                SELECT r.id as reserver_id,
+                SELECT bsr.id as reservation_id,
+                    bsr.note,
+                    r.id as reserver_id,
                     r.name as reserver_name,
                     r.phone as reserver_phone_number,
                     r.email as reserver_email_address,
@@ -443,8 +447,8 @@ class JdbiBoatSpaceRepository(
                     b.registration_code as boat_registration_number,
                     b.name as boat_name
                     FROM boat_space_reservation bsr
-                    JOIN reserver r ON r.id = bsr.reserver_id
-                    JOIN boat b ON b.id = bsr.boat_id
+                    LEFT JOIN reserver r ON r.id = bsr.reserver_id
+                    LEFT JOIN boat b ON b.id = bsr.boat_id
                     WHERE bsr.boat_space_id = :boatSpaceId 
                         AND (bsr.status IN ('Confirmed', 'Invoiced','Cancelled'))
                     ORDER BY bsr.end_date DESC
@@ -499,7 +503,7 @@ class JdbiBoatSpaceRepository(
                     SELECT 1
                     FROM boat_space_reservation bsr
                     WHERE bsr.boat_space_id = :boatSpaceId
-                      AND ((:reserverId::uuid IS NULL) OR (bsr.reserver_id <> :reserverId::uuid))
+                      AND ((:reserverId::uuid IS NULL) OR (bsr.reserver_id IS DISTINCT FROM :reserverId::uuid))
                       AND (
                           (bsr.status IN ('Confirmed', 'Invoiced') AND bsr.end_date >= :endDateCut)
                           OR
