@@ -5,7 +5,7 @@ import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.util.regex.Pattern
 
 plugins {
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.5.0"
@@ -70,17 +70,8 @@ repositories {
 // 1.10.2 and breaks the suspend->Mono bridge (NoSuchMethodError in MonoCoroutine).
 extra["kotlin-coroutines.version"] = "1.11.0"
 
-// OWASP: override Spring Boot 4.1.0's managed versions to the CVE-patched releases.
-// No Spring Boot 4.1.1 has shipped these yet; drop each override once a Spring Boot
-// patch brings the fixed version. Same dependency-management override mechanism as the
-// coroutines pin above.
-extra["tomcat.version"] = "11.0.25" // 11.0.24 CVEs + CVE-2026-65637,65182,65183,65905,65927,68763,73180,68525,68569,66422,66299
-extra["netty.version"] = "4.2.18.Final" // CVE-2026-56820,55851,56745,56817,44891,55831,55833,56816,56819,56746,89044
-extra["httpcore5.version"] = "5.4.3" // CVE-2026-54399,54428
-extra["httpclient5.version"] = "5.6.4" // CVE-2026-64607 (Spring Boot manages httpclient5 down to 5.6.1; AWS SDK apache5-client)
 // NB: jackson-2-bom.version is Jackson 2 (com.fasterxml); jackson-bom.version is Jackson 3 (tools.jackson) - do not touch that one.
 extra["jackson-2-bom.version"] = "2.22.4" // CVE-2026-54515,89407,68497,91776
-extra["log4j2.version"] = "2.25.5" // CVE-2026-49844
 
 sourceSets {
     register("e2eTest") {
