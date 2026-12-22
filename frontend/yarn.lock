@@ -11059,7 +11059,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass@npm:1.109.0, sass@npm:^1.97.3":
+"sass@npm:2.2.0":
+  version: 2.2.0
+  resolution: "sass@npm:2.2.0"
+  dependencies:
+    "@parcel/watcher": "npm:^2.4.1"
+    chokidar: "npm:^5.0.0"
+    immutable: "npm:^5.1.5"
+    source-map-js: "npm:>=0.6.2 <2.0.0"
+  dependenciesMeta:
+    "@parcel/watcher":
+      optional: true
+  bin:
+    sass: sass.js
+  checksum: 10/538012c1a47bc33c66ff95e039cd1cc4ed299c2a3fe251df6a5101c2466820ac651cf12ae34b83a28d79419d73c6be5450c6aa87bdec0198b1ea127b807b812a
+  languageName: node
+  linkType: hard
+
+"sass@npm:^1.97.3":
   version: 1.109.0
   resolution: "sass@npm:1.109.0"
   dependencies:
@@ -12467,7 +12484,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-focus-on: "npm:3.10.2"
     react-router: "npm:8.5.5"
-    sass: "npm:1.109.0"
+    sass: "npm:2.2.0"
     sass-loader: "npm:17.1.1"
     seamless-scroll-polyfill: "npm:2.3.4"
     style-loader: "npm:4.0.0"
