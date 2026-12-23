@@ -293,6 +293,21 @@ class ReservationFormController(
         return redirectUrl("/virkailija/venepaikka/varaus/$reservationId/lasku")
     }
 
+    @PostMapping("/virkailija/venepaikka/varaus/{reservationId}/ilman-varaajaa")
+    fun reserveBoatSpaceWithoutReserverForEmployee(
+        @PathVariable reservationId: Int,
+        @ModelAttribute input: NoReserverReservationInput,
+        request: HttpServletRequest,
+    ): ResponseEntity<String> {
+        request.getAuthenticatedUser()?.let {
+            logger.audit(it, "EMPLOYEE_RESERVE_WITHOUT_RESERVER", mapOf("targetId" to reservationId.toString()))
+        }
+        val employeeId = request.ensureEmployeeId()
+        val reservation = reservationService.reserveSpaceWithoutReserverForEmployee(reservationId, employeeId, input)
+
+        return redirectUrl("/virkailija/venepaikat/${reservation.boatSpaceId}")
+    }
+
     @GetMapping("/venepaikka/varaus/{reservationId}/boat-type-warning")
     fun boatTypeWarning(
         @PathVariable reservationId: Int,

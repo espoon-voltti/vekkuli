@@ -88,6 +88,15 @@ interface BoatSpaceReservationRepository {
         endDate: LocalDate,
     ): BoatSpaceReservation
 
+    fun confirmReservationWithoutReserver(
+        reservationId: Int,
+        employeeId: UUID,
+        validity: ReservationValidity,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        note: String,
+    ): BoatSpaceReservation?
+
     fun changeReservationBoat(
         reservationId: Int,
         boatId: Int

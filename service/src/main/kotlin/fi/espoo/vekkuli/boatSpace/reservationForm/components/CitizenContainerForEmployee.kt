@@ -6,11 +6,15 @@ import fi.espoo.vekkuli.controllers.UserType
 import fi.espoo.vekkuli.domain.CitizenWithDetails
 import fi.espoo.vekkuli.domain.Municipality
 import fi.espoo.vekkuli.utils.PHONE_NUMBER_REGEX
+import fi.espoo.vekkuli.utils.addTestId
 import fi.espoo.vekkuli.views.BaseView
 import fi.espoo.vekkuli.views.common.CommonComponents
 import org.springframework.stereotype.Component
 
 // language=HTML
+
+const val NO_RESERVER_SELECTION = "noReserver"
+
 @Component
 class CitizenContainerForEmployee(
     private val commonComponents: CommonComponents,
@@ -168,6 +172,21 @@ class CitizenContainerForEmployee(
                     />
                     <label for="existing-citizen-selector">${t("boatApplication.citizenOptions.existingCitizen")}</label>
                 </div>
+                <div class="radio">
+                    <input
+                        type="radio"
+                        name="citizenSelection"
+                        value="$NO_RESERVER_SELECTION"
+                        id="no-reserver-selector"
+                        hx-get="/${userType.path}/venepaikka/varaus/$reservationId"
+                        hx-include="#form"
+                        hx-target="#form"
+                        hx-select="#form"
+                        hx-swap="outerHTML"
+                        ${if (citizenSelection == NO_RESERVER_SELECTION) "checked" else ""}
+                    />
+                    <label for="no-reserver-selector">${t("boatApplication.citizenOptions.noReserver")}</label>
+                </div>
             </div>
         </div> 
         
@@ -208,6 +227,9 @@ class CitizenContainerForEmployee(
         municipalities: List<Municipality>,
         reservationId: Int,
     ): String {
+        if (input.citizenSelection == NO_RESERVER_SELECTION) {
+            return """<p class="information-text" ${addTestId("no-reserver-info")}>${t("boatApplication.noReserver.info")}</p>"""
+        }
         if (input.citizenSelection == "newCitizen") {
             return citizenInputFields(
                 input,
