@@ -152,7 +152,7 @@ dependencies {
     implementation("io.ktor:ktor-client-cio:3.6.3") // CIO engine
     implementation("io.ktor:ktor-client-content-negotiation:3.6.3") // Content negotiation
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.3") // kotlinx serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0-0.6.x-compat")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.0-0.6.x-compat")
     // Version managed by Spring Boot via the kotlin-coroutines.version override above.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
