@@ -10850,9 +10850,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass@npm:2.2.0"
+"sass@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass@npm:2.3.0"
   dependencies:
     "@parcel/watcher": "npm:^2.4.1"
     chokidar: "npm:^5.0.0"
@@ -10863,7 +10863,7 @@ __metadata:
       optional: true
   bin:
     sass: sass.js
-  checksum: 10/538012c1a47bc33c66ff95e039cd1cc4ed299c2a3fe251df6a5101c2466820ac651cf12ae34b83a28d79419d73c6be5450c6aa87bdec0198b1ea127b807b812a
+  checksum: 10/d8d120516704a3bcf76f561e842fa81a3d3bc75786c6ed9fcffd65235e42338f2c0defa9dd83e5f9f4d6697389f3d33b14e465719c2c379a401a725d28062761
   languageName: node
   linkType: hard
 
@@ -11514,23 +11514,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tinyglobby@npm:^0.2.12":
+"tinyglobby@npm:^0.2.12, tinyglobby@npm:^0.2.15":
   version: 0.2.17
   resolution: "tinyglobby@npm:0.2.17"
   dependencies:
     fdir: "npm:^6.5.0"
     picomatch: "npm:^4.0.4"
   checksum: 10/f85e8a217d675c3f78d5f0ad25ea4557e7e023ed13ddc2b014da10bd0312eea53a34cd52356af07ccdff777f1243012547656282a4ca70936f68bf5065fbaa71
-  languageName: node
-  linkType: hard
-
-"tinyglobby@npm:^0.2.15":
-  version: 0.2.15
-  resolution: "tinyglobby@npm:0.2.15"
-  dependencies:
-    fdir: "npm:^6.5.0"
-    picomatch: "npm:^4.0.3"
-  checksum: 10/d72bd826a8b0fa5fa3929e7fe5ba48fceb2ae495df3a231b6c5408cd7d8c00b58ab5a9c2a76ba56a62ee9b5e083626f1f33599734bed1ffc4b792406408f0ca2
   languageName: node
   linkType: hard
 
@@ -12231,7 +12221,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-focus-on: "npm:3.10.2"
     react-router: "npm:8.5.5"
-    sass: "npm:2.2.0"
+    sass: "npm:2.3.0"
     sass-loader: "npm:17.1.1"
     seamless-scroll-polyfill: "npm:2.3.4"
     style-loader: "npm:4.0.0"
