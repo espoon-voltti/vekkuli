@@ -11151,10 +11151,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map@npm:^0.7.4":
-  version: 0.7.4
-  resolution: "source-map@npm:0.7.4"
-  checksum: 10/a0f7c9b797eda93139842fd28648e868a9a03ea0ad0d9fa6602a0c1f17b7fb6a7dcca00c144476cccaeaae5042e99a285723b1a201e844ad67221bf5d428f1dc
+"source-map@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "source-map@npm:0.8.0"
+  checksum: 10/ad71b0c03715d970c2d114f0d403cc02c1e60e9ce997715f0a69bde2604b1d1ac287760f93d9763313a2a2b2c297df901f3378569f750a240e936ac5ddfd6b31
   languageName: node
   linkType: hard
 
@@ -11514,23 +11514,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tinyglobby@npm:^0.2.12":
+"tinyglobby@npm:^0.2.12, tinyglobby@npm:^0.2.15":
   version: 0.2.17
   resolution: "tinyglobby@npm:0.2.17"
   dependencies:
     fdir: "npm:^6.5.0"
     picomatch: "npm:^4.0.4"
   checksum: 10/f85e8a217d675c3f78d5f0ad25ea4557e7e023ed13ddc2b014da10bd0312eea53a34cd52356af07ccdff777f1243012547656282a4ca70936f68bf5065fbaa71
-  languageName: node
-  linkType: hard
-
-"tinyglobby@npm:^0.2.15":
-  version: 0.2.15
-  resolution: "tinyglobby@npm:0.2.15"
-  dependencies:
-    fdir: "npm:^6.5.0"
-    picomatch: "npm:^4.0.3"
-  checksum: 10/d72bd826a8b0fa5fa3929e7fe5ba48fceb2ae495df3a231b6c5408cd7d8c00b58ab5a9c2a76ba56a62ee9b5e083626f1f33599734bed1ffc4b792406408f0ca2
   languageName: node
   linkType: hard
 
@@ -11663,21 +11653,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-loader@npm:9.6.2":
-  version: 9.6.2
-  resolution: "ts-loader@npm:9.6.2"
+"ts-loader@npm:10.0.0":
+  version: 10.0.0
+  resolution: "ts-loader@npm:10.0.0"
   dependencies:
-    chalk: "npm:^4.1.0"
+    picocolors: "npm:^1.1.1"
     picomatch: "npm:^4.0.0"
-    source-map: "npm:^0.7.4"
+    source-map: "npm:^0.8.0"
   peerDependencies:
     loader-utils: "*"
-    typescript: "*"
+    typescript: ">=7.1.2 || >=7.2.0-0"
     webpack: ^4.0.0 || ^5.0.0
   peerDependenciesMeta:
     loader-utils:
       optional: true
-  checksum: 10/9df2167f5d558a57ade8e6340b854dbe19433ab1fe4ce0314995dd7f8133b03fb2a219e5206a130cf1d260717f838c9f735a5476d152c8777fcbe99d847f1f2d
+  checksum: 10/de52694f95b1d494a815daafbcc4e3a6210c95fb4995fd4b14019f4e2d0fee04eace89780ca6a4cc3ab064e9d70055d1f8f14a3483f2c077b1c66277ea76ae70
   languageName: node
   linkType: hard
 
@@ -12236,7 +12226,7 @@ __metadata:
     seamless-scroll-polyfill: "npm:2.3.4"
     style-loader: "npm:4.0.0"
     ts-jest: "npm:29.4.15"
-    ts-loader: "npm:9.6.2"
+    ts-loader: "npm:10.0.0"
     ts-node: "npm:10.9.2"
     tsconfig-paths-webpack-plugin: "npm:4.2.0"
     typescript: "npm:6.0.3"
