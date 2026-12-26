@@ -5582,10 +5582,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"core-js@npm:3.51.0":
-  version: 3.51.0
-  resolution: "core-js@npm:3.51.0"
-  checksum: 10/e2de0817bd27b8456e97f28d7752e96a519be9e776afd797d8404883f9ee7d274312ffbfdd883ae8f5fad32ab78267f2a05d17a7650bd3233feb093bbc249562
+"core-js@npm:3.52.0":
+  version: 3.52.0
+  resolution: "core-js@npm:3.52.0"
+  checksum: 10/b9d592bc088efaf375cfa43fb37054ff9f9b0d19ff119298a403ac003f28f71c0795508bc2e0563db2b03430a5cf5980516bf3493683c389b74e55ac5ba42a66
   languageName: node
   linkType: hard
 
@@ -11514,23 +11514,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tinyglobby@npm:^0.2.12":
+"tinyglobby@npm:^0.2.12, tinyglobby@npm:^0.2.15":
   version: 0.2.17
   resolution: "tinyglobby@npm:0.2.17"
   dependencies:
     fdir: "npm:^6.5.0"
     picomatch: "npm:^4.0.4"
   checksum: 10/f85e8a217d675c3f78d5f0ad25ea4557e7e023ed13ddc2b014da10bd0312eea53a34cd52356af07ccdff777f1243012547656282a4ca70936f68bf5065fbaa71
-  languageName: node
-  linkType: hard
-
-"tinyglobby@npm:^0.2.15":
-  version: 0.2.15
-  resolution: "tinyglobby@npm:0.2.15"
-  dependencies:
-    fdir: "npm:^6.5.0"
-    picomatch: "npm:^4.0.3"
-  checksum: 10/d72bd826a8b0fa5fa3929e7fe5ba48fceb2ae495df3a231b6c5408cd7d8c00b58ab5a9c2a76ba56a62ee9b5e083626f1f33599734bed1ffc4b792406408f0ca2
   languageName: node
   linkType: hard
 
@@ -12195,7 +12185,7 @@ __metadata:
     classnames: "npm:2.5.1"
     compute-scroll-into-view: "npm:4.0.0"
     concurrently: "npm:10.1.0"
-    core-js: "npm:3.51.0"
+    core-js: "npm:3.52.0"
     css-loader: "npm:7.1.5"
     csstype: "npm:3.2.4"
     date-fns: "npm:4.4.0"
