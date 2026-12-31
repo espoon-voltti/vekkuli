@@ -72,7 +72,7 @@ class TerminateCitizenReservationAsEmployeeTest : PlaywrightTest() {
         val defaultEmailTemplate =
             templateEmailService.getTemplate("marine_employee_reservation_termination_custom_message")
         val defaultMessageTitle = defaultEmailTemplate?.subject ?: ""
-        val defaultMessageContent = defaultEmailTemplate?.body
+        val defaultMessageContent = defaultEmailTemplate?.body ?: ""
 
         val employeeHome = EmployeeHomePage(page)
         employeeHome.employeeLogin()
@@ -103,7 +103,7 @@ class TerminateCitizenReservationAsEmployeeTest : PlaywrightTest() {
         assert(!defaultMessageContent.isNullOrEmpty())
         // Default message content contains values replaced (harbor, place) from the data. Would need to somehow replace these values in the test.
         assertThat(citizenDetailsPage.terminateReservationMessageContent).containsText(
-            defaultMessageContent?.substring(
+            defaultMessageContent.substring(
                 0,
                 10
             )

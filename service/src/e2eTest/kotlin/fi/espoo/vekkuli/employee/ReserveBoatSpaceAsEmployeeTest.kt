@@ -152,12 +152,18 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
             reservationListPage.reservations.filter(
                 Locator.FilterOptions().setHasText("Doe John")
             )
-        assertTrue(reservationRow.textContent().contains("Laskutettu, eräpäivä 22.04.24"))
+        assertTrue(reservationRow.textContent().orEmpty().contains("Laskutettu, eräpäivä 22.04.24"))
 
         page.getByText("Doe John").click()
 
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertTrue("Valid until further notice" in citizenDetailsPage.reservationValidity.first().textContent())
+        assertTrue(
+            "Valid until further notice" in
+                citizenDetailsPage.reservationValidity
+                    .first()
+                    .textContent()
+                    .orEmpty()
+        )
 
         updateReservationToConfirmed(citizenDetailsPage)
 
@@ -172,21 +178,71 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         invoicePaymentService.fetchAndStoreInvoicePayments()
 
         citizenDetailsPage.paymentsNavi.click()
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("Maksettu") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("Haukilahti D 013") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("Laituri") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("100000") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("Lasku") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("22.04.2024") }
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("418,00") }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("Maksettu")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("Haukilahti D 013")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("Laituri")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("100000")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("Lasku")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("22.04.2024")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("418,00")
+        }
 
-        page.waitForCondition { citizenDetailsPage.settlementRows.textContent().contains("100000") }
-        page.waitForCondition { citizenDetailsPage.settlementRows.textContent().contains("418,00") }
+        page.waitForCondition {
+            citizenDetailsPage.settlementRows
+                .textContent()
+                .orEmpty()
+                .contains("100000")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.settlementRows
+                .textContent()
+                .orEmpty()
+                .contains("418,00")
+        }
         citizenDetailsPage.refundPaymentButton.click()
         citizenDetailsPage.refundPaymentModalConfirm.click()
 
         citizenDetailsPage.paymentsNavi.click()
-        page.waitForCondition { citizenDetailsPage.paymentsTable.textContent().contains("Hyvitetty") }
+        page.waitForCondition {
+            citizenDetailsPage.paymentsTable
+                .textContent()
+                .orEmpty()
+                .contains("Hyvitetty")
+        }
 
         citizenDetailsPage.ackPaymentButton.click()
         citizenDetailsPage.ackPaymentModalConfirm.click()
@@ -195,9 +251,17 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
 
     fun updateReservationToConfirmed(citizenDetailsPage: CitizenDetailsPage) {
         page.waitForCondition {
-            citizenDetailsPage.paymentStatus.textContent().contains("Invoiced: due date: 22.04.2024")
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Invoiced: due date: 22.04.2024")
         }
-        page.waitForCondition { citizenDetailsPage.paymentStatus.textContent().contains("Invoice id: 100000") }
+        page.waitForCondition {
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Invoice id: 100000")
+        }
         citizenDetailsPage.updatePaymentStatusLink.click()
 
         assertEquals("100000", citizenDetailsPage.paymentStatusUpdateModalInfoTextInput.inputValue())
@@ -206,8 +270,18 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         citizenDetailsPage.paymentStatusUpdateModalConfirmed.click()
         citizenDetailsPage.paymentStatusUpdateModalSubmit.click()
 
-        page.waitForCondition { citizenDetailsPage.paymentStatus.textContent().contains("Confirmed, 22.04.2024") }
-        page.waitForCondition { citizenDetailsPage.paymentStatus.textContent().contains("Invoice id: 100000") }
+        page.waitForCondition {
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Confirmed, 22.04.2024")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Invoice id: 100000")
+        }
     }
 
     @Test
@@ -236,7 +310,10 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         invoicePreviewPage.confirmModalCancel.click()
 
         page.waitForCondition {
-            invoicePreviewPage.reservationValidity.textContent().contains("Valid until further notice")
+            invoicePreviewPage.reservationValidity
+                .textContent()
+                .orEmpty()
+                .contains("Valid until further notice")
         }
 
         assertThat(invoicePreviewPage.header).isVisible()
@@ -254,8 +331,18 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
 
         assertThat(citizenDetailsPage.invoicePaidButton).isHidden()
 
-        page.waitForCondition { citizenDetailsPage.paymentStatus.textContent().contains("Confirmed, 01.04.2024") }
-        page.waitForCondition { citizenDetailsPage.paymentStatus.textContent().contains("Invoice id: 100000") }
+        page.waitForCondition {
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Confirmed, 01.04.2024")
+        }
+        page.waitForCondition {
+            citizenDetailsPage.paymentStatus
+                .textContent()
+                .orEmpty()
+                .contains("Invoice id: 100000")
+        }
 
         assertCorrectPaymentForReserver(
             "doe",
@@ -375,7 +462,13 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val citizenDetailsPage = CitizenDetailsPage(page)
 
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertTrue("Valid until further notice" in citizenDetailsPage.reservationValidity.first().textContent())
+        assertTrue(
+            "Valid until further notice" in
+                citizenDetailsPage.reservationValidity
+                    .first()
+                    .textContent()
+                    .orEmpty()
+        )
 
         assertEmailIsSentOfEmployeeIndefiniteWinterSpaceReservationWithInvoice()
         updateReservationToConfirmed(citizenDetailsPage)
@@ -391,7 +484,13 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val citizenDetailsPage = CitizenDetailsPage(page)
 
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertTrue("Valid until further notice" in citizenDetailsPage.reservationValidity.first().textContent())
+        assertTrue(
+            "Valid until further notice" in
+                citizenDetailsPage.reservationValidity
+                    .first()
+                    .textContent()
+                    .orEmpty()
+        )
 
         assertEmailIsSentOfEmployeeIndefiniteWinterSpaceReservationWithoutPayment()
     }
@@ -402,7 +501,13 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val citizenDetailsPage = CitizenDetailsPage(page)
 
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertContains(citizenDetailsPage.reservationValidity.first().textContent(), "Until 10.06.2024")
+        assertContains(
+            citizenDetailsPage.reservationValidity
+                .first()
+                .textContent()
+                .orEmpty(),
+            "Until 10.06.2024"
+        )
 
         assertEmailIsSentOfEmployeeFixedTermWinterSpaceReservationWithInvoice(endDate = "10.06.2024")
         updateReservationToConfirmed(citizenDetailsPage)
@@ -417,7 +522,13 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val citizenDetailsPage = CitizenDetailsPage(page)
 
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertContains(citizenDetailsPage.reservationValidity.first().textContent(), "Until 10.06.2024")
+        assertContains(
+            citizenDetailsPage.reservationValidity
+                .first()
+                .textContent()
+                .orEmpty(),
+            "Until 10.06.2024"
+        )
 
         assertEmailIsSentOfEmployeeFixedTermWinterSpaceReservationWithoutPayment(endDate = "10.06.2024")
     }
@@ -444,7 +555,7 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         fillWinterBoatSpaceForm(formPage)
         if (isFixed) {
             formPage.reservationValidityFixedTermRadioButton.click()
-            assertContains(formPage.reservationValidityInformation.textContent(), "01.04.2024 - 10.06.2024")
+            assertContains(formPage.reservationValidityInformation.textContent().orEmpty(), "01.04.2024 - 10.06.2024")
         }
 
         formPage.submitButton.click()
@@ -609,7 +720,7 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
             trailerRegistrationNumberInput.fill("ABC-123")
             if (isFixed) {
                 formPage.reservationValidityFixedTermRadioButton.click()
-                assertContains(formPage.reservationValidityInformation.textContent(), "01.04.2024 - 30.04.2024")
+                assertContains(formPage.reservationValidityInformation.textContent().orEmpty(), "01.04.2024 - 30.04.2024")
             }
         }
 
@@ -697,7 +808,7 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val formPage = BoatSpaceFormPage(page)
         fillAndTestForm(formPage)
         formPage.reservationValidityFixedTermRadioButton.click()
-        assertContains(formPage.reservationValidityInformation.textContent(), "01.04.2024 - 31.12.2024")
+        assertContains(formPage.reservationValidityInformation.textContent().orEmpty(), "01.04.2024 - 31.12.2024")
         formPage.submitButton.click()
 
         val invoicePreviewPage = InvoicePreviewPage(page)
@@ -707,7 +818,13 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val citizenDetailsPage = CitizenDetailsPage(page)
         assertThat(citizenDetailsPage.citizenDetailsSection).isVisible()
         page.waitForCondition { citizenDetailsPage.reservationValidity.count() == 1 }
-        assertTrue("Until 31.12.2024" in citizenDetailsPage.reservationValidity.first().textContent())
+        assertTrue(
+            "Until 31.12.2024" in
+                citizenDetailsPage.reservationValidity
+                    .first()
+                    .textContent()
+                    .orEmpty()
+        )
 
         assertEmailIsSentOfEmployeesFixedTermSlipReservationWithInvoice()
     }
@@ -729,7 +846,7 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
         val formPage = BoatSpaceFormPage(page)
         fillAndTestForm(formPage)
         formPage.reservationValidityFixedTermRadioButton.click()
-        assertContains(formPage.reservationValidityInformation.textContent(), "01.04.2024 - 31.12.2024")
+        assertContains(formPage.reservationValidityInformation.textContent().orEmpty(), "01.04.2024 - 31.12.2024")
         formPage.submitButton.click()
 
         val invoicePreviewPage = InvoicePreviewPage(page)
@@ -797,7 +914,7 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
             trailerRegistrationNumberInput.fill("ABC-123")
             if (isFixed) {
                 formPage.reservationValidityFixedTermRadioButton.click()
-                assertContains(formPage.reservationValidityInformation.textContent(), "01.04.2024 - 14.09.2024")
+                assertContains(formPage.reservationValidityInformation.textContent().orEmpty(), "01.04.2024 - 14.09.2024")
             }
         }
         val invoicePreviewPage = InvoicePreviewPage(page)
@@ -1339,8 +1456,14 @@ class ReserveBoatSpaceAsEmployeeTest : ReserveTest() {
 
         citizenDetails.paymentsNavi.click()
 
-        citizenDetails.paymentsTable.textContent().contains("101,00")
-        citizenDetails.paymentsTable.textContent().contains("Test description")
+        citizenDetails.paymentsTable
+            .textContent()
+            .orEmpty()
+            .contains("101,00")
+        citizenDetails.paymentsTable
+            .textContent()
+            .orEmpty()
+            .contains("Test description")
     }
 
     private fun fillBoatAndOtherDetails(formPage: BoatSpaceFormPage) {

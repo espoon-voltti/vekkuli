@@ -8,6 +8,7 @@ import fi.espoo.vekkuli.pages.employee.EmployeeHomePage
 import fi.espoo.vekkuli.pages.employee.ReservationListPage
 import fi.espoo.vekkuli.utils.fullDateFormat
 import fi.espoo.vekkuli.utils.paymentStatusToText
+import kotlin.test.assertNotNull
 
 class ReserveTest : EmailSendingTest() {
     protected fun setDiscountForReserver(
@@ -64,7 +65,7 @@ class ReserveTest : EmailSendingTest() {
                     paymentReference == reference
             }
 
-        assertThat(matchingRow).hasCount(1)
+        assertThat(assertNotNull(matchingRow)).hasCount(1)
     }
 
     protected fun citizenPageInEmployeeView(
