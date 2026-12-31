@@ -195,7 +195,8 @@ data class BoatSpaceReportRow(
     val inactiveReason: String? = null,
     val exceptionNotes: String? = null,
     val discountPercentage: Int? = null,
-    val espooRulesApplied: Boolean? = null
+    val espooRulesApplied: Boolean? = null,
+    val reservationNote: String? = null
 )
 
 data class BoatSpaceReportRowWithWarnings(
@@ -298,7 +299,8 @@ fun getBoatSpaceReportRows(
                         bs.inactive_reason,
                         r.exception_notes,
                         r.discount_percentage,
-                        r.espoo_rules_applied
+                        r.espoo_rules_applied,
+                        bsr.note AS reservation_note
                     FROM boat_space bs
                          LEFT JOIN location l ON l.id = bs.location_id
                          LEFT JOIN active_reservations bsr ON bsr.boat_space_id = bs.id

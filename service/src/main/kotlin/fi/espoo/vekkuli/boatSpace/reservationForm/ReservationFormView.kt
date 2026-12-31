@@ -1,6 +1,7 @@
 package fi.espoo.vekkuli.boatSpace.reservationForm
 
 import fi.espoo.vekkuli.FormComponents
+import fi.espoo.vekkuli.TextAreaOptions
 import fi.espoo.vekkuli.boatSpace.reservationForm.components.*
 import fi.espoo.vekkuli.controllers.UserType
 import fi.espoo.vekkuli.domain.*
@@ -364,6 +365,69 @@ class ReservationFormView(
             titleText = t("boatApplication.title.reservation.winter"),
             formContent = storageContentForm,
             reserverPriceInfo = input.reserverPriceInfo,
+        )
+    }
+
+    fun noReserverForm(
+        reservation: ReservationForApplicationForm,
+        input: ReservationInput,
+        municipalities: List<Municipality>,
+    ): String {
+        val reserverSelection = citizenContainer.render(UserType.EMPLOYEE, reservation.id, input, null, municipalities)
+        val storageType =
+            when (reservation.boatSpaceType) {
+                BoatSpaceType.Winter -> input.storageType ?: StorageType.Trailer
+                BoatSpaceType.Storage -> input.storageType ?: StorageType.Buck
+                else -> null
+            }
+        val storageTypeSelection =
+            when {
+                reservation.boatSpaceType == BoatSpaceType.Winter -> storageTypeContainer.storageTypeRadioButtons(storageType)
+                reservation.boatSpaceType == BoatSpaceType.Storage && reservation.amenity != BoatSpaceAmenity.Trailer ->
+                    storageTypeContainer.buckStorageTypeRadioButtons(storageType)
+                else -> null
+            }
+        val noteInput =
+            formComponents.textArea(
+                TextAreaOptions(
+                    labelKey = "boatApplication.noReserver.note",
+                    id = "note",
+                    required = true,
+                )
+            )
+
+        // language=HTML
+        val content =
+            """
+            <div class='form-section'>
+                $reserverSelection
+            </div>
+            <div class='form-section pb-none' x-data="{ storageType: '${storageType ?: ""}', reservationValidity: '${input.reservationValidity}' }">
+                ${storageTypeSelection?.let { "<div class='form-section'>$it</div>" } ?: ""}
+                <div class='form-section'>
+                    ${reservationValidityContainer.render(input.reservationValidity)}
+                </div>
+                <div class='form-section'>
+                    $noteInput
+                </div>
+                <div class='form-section'>
+                    ${reservationInformation.reservationInformationWithStorageType(reservation)}
+                </div>
+            </div>
+            """.trimIndent()
+
+        return boatSpaceForm.render(
+            reservation,
+            UserType.EMPLOYEE,
+            titleText = t("boatApplication.title.reservation.${reservation.boatSpaceType.name.lowercase()}"),
+            formContent = content,
+            urls =
+                ReservationUrls(
+                    submitUrl = "/virkailija/venepaikka/varaus/${reservation.id}/ilman-varaajaa",
+                    deleteUrl = "/virkailija/venepaikka/varaus/${reservation.id}"
+                ),
+            showAgreements = false,
+            submitLabelKey = "boatApplication.noReserver.submit"
         )
     }
 
