@@ -1121,7 +1121,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^5.0.12, brace-expansion@npm:^5.0.8":
+"brace-expansion@npm:^5.0.12":
   version: 5.0.13
   resolution: "brace-expansion@npm:5.0.13"
   dependencies:
@@ -2610,15 +2610,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.2.1":
-  version: 10.2.6
-  resolution: "minimatch@npm:10.2.6"
-  dependencies:
-    brace-expansion: "npm:^5.0.8"
-  checksum: 10/a5e43f7c57d6061a77da320b42aa35ffff826030cf67c83c0eee47a26ede4d66486935881492b968c609bf27a7d48cc4b9f54b2806643cd8fb792fcf9240cc1b
-  languageName: node
-  linkType: hard
-
 "minimatch@npm:^11.0.1, minimatch@npm:^11.0.5":
   version: 11.0.9
   resolution: "minimatch@npm:11.0.9"
@@ -2729,14 +2720,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemon@npm:3.1.14":
-  version: 3.1.14
-  resolution: "nodemon@npm:3.1.14"
+"nodemon@npm:3.1.15":
+  version: 3.1.15
+  resolution: "nodemon@npm:3.1.15"
   dependencies:
     chokidar: "npm:^3.5.2"
     debug: "npm:^4"
     ignore-by-default: "npm:^1.0.1"
-    minimatch: "npm:^10.2.1"
+    minimatch: "npm:^11.0.1"
     pstree.remy: "npm:^1.1.8"
     semver: "npm:^7.5.3"
     simple-update-notifier: "npm:^2.0.0"
@@ -2745,7 +2736,7 @@ __metadata:
     undefsafe: "npm:^2.0.5"
   bin:
     nodemon: bin/nodemon.js
-  checksum: 10/187aa93fc461bb001bac5de63df49a38a7b1cb3c60a5fd6a3b0f2b15da68fe5adfd0f91244be2fd1f57263cbd351e3113cb04c4edf4af23699dd95b2782fbf9b
+  checksum: 10/ec15bb9500062a854f66695c85de7e4f9bec4a4eb392356d90fc623d3bcdd9ca24fabcd6a5e6ad30d0cb31aa6d663b2cee049d89cc44a0bbe5b893baa96af6c8
   languageName: node
   linkType: hard
 
@@ -3888,7 +3879,7 @@ __metadata:
     lodash: "npm:4.18.1"
     make-error-cause: "npm:2.3.0"
     nocache: "npm:4.0.0"
-    nodemon: "npm:3.1.14"
+    nodemon: "npm:3.1.15"
     passport: "npm:0.7.0"
     pino: "npm:10.4.0"
     pino-http: "npm:11.0.0"
