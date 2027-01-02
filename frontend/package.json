@@ -87,7 +87,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "webpack": "5.114.5",
-    "webpack-cli": "7.3.3",
+    "webpack-cli": "7.3.4",
     "webpack-pwa-manifest": "4.3.0",
     "yargs": "18.0.0"
   },
