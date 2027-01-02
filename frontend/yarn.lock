@@ -11151,10 +11151,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map@npm:^0.7.4":
-  version: 0.7.4
-  resolution: "source-map@npm:0.7.4"
-  checksum: 10/a0f7c9b797eda93139842fd28648e868a9a03ea0ad0d9fa6602a0c1f17b7fb6a7dcca00c144476cccaeaae5042e99a285723b1a201e844ad67221bf5d428f1dc
+"source-map@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "source-map@npm:0.8.0"
+  checksum: 10/ad71b0c03715d970c2d114f0d403cc02c1e60e9ce997715f0a69bde2604b1d1ac287760f93d9763313a2a2b2c297df901f3378569f750a240e936ac5ddfd6b31
   languageName: node
   linkType: hard
 
@@ -11653,21 +11653,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-loader@npm:9.6.2":
-  version: 9.6.2
-  resolution: "ts-loader@npm:9.6.2"
+"ts-loader@npm:10.0.1":
+  version: 10.0.1
+  resolution: "ts-loader@npm:10.0.1"
   dependencies:
-    chalk: "npm:^4.1.0"
+    picocolors: "npm:^1.1.1"
     picomatch: "npm:^4.0.0"
-    source-map: "npm:^0.7.4"
+    source-map: "npm:^0.8.0"
   peerDependencies:
     loader-utils: "*"
-    typescript: "*"
+    typescript: ">=7.1.2 || >=7.2.0-0"
     webpack: ^4.0.0 || ^5.0.0
   peerDependenciesMeta:
     loader-utils:
       optional: true
-  checksum: 10/9df2167f5d558a57ade8e6340b854dbe19433ab1fe4ce0314995dd7f8133b03fb2a219e5206a130cf1d260717f838c9f735a5476d152c8777fcbe99d847f1f2d
+  checksum: 10/3b8a4daf6ba590c54750c9eec00b81a11c588b506d4f1867c79f5e91141812a1f906e8ae9561f15ca78ca3fb952552b7671ef6dd61df1243525040286fe15517
   languageName: node
   linkType: hard
 
@@ -12226,7 +12226,7 @@ __metadata:
     seamless-scroll-polyfill: "npm:2.3.4"
     style-loader: "npm:4.0.0"
     ts-jest: "npm:29.4.16"
-    ts-loader: "npm:9.6.2"
+    ts-loader: "npm:10.0.1"
     ts-node: "npm:10.9.2"
     tsconfig-paths-webpack-plugin: "npm:4.2.0"
     typescript: "npm:6.0.3"
